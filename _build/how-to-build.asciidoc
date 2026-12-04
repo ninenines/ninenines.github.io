@@ -107,6 +107,16 @@ After the build, update by hand:
 * `docs/index.html`, prepend the new version and drop the removed one
 * `docs/index.xml`, and the doc items in `index.xml`.
   Use the UTC dates described under Articles.
+* `docs/en/<project>/latest/guide/index.html` and
+  `docs/en/<project>/latest/manual/index.html`. `make docs` does
+  not write them. Each file redirects to that project's current
+  top guide or manual page. The target path is repeated in the
+  file. Replace the version in every copy, for example
+  `/docs/en/cowboy/2.21/manual/`. Update a project's files only
+  when that project is in the release. Cowlib has no guide file.
+  Ranch's latest is the newest 2.x, the version you put first on
+  its `docs-html-project` line, not 1.8. Only these top pages
+  exist. A chapter has no `latest` URL.
 
 == Articles
 
@@ -151,7 +161,10 @@ of the release.
 
 With the preview server running, open the new article, the home
 buttons, `docs/index.html`, one new manual, and one new migration
-guide. The dropped version should 404. A kept page's version list
-should contain the new version and not the dropped one. Cowlib's
-manual should link to the Cowboy and Gun versions from its cases.
+guide. Open `/docs/en/<project>/latest/guide/` and
+`/docs/en/<project>/latest/manual/` and confirm each lands on the
+new top page. A chapter under `latest` should 404. The dropped
+version should 404. A kept page's version list should contain
+the new version and not the dropped one. Cowlib's manual should
+link to the Cowboy and Gun versions from its cases.
 Cowboy should link to the new Cowlib and to Ranch 1.8.
