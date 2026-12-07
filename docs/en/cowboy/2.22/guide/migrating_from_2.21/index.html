@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="">
+    <meta name="author" content="Loïc Hoguin based on a design from (Soft10) Pol Cámara">
+
+    <title>Nine Nines: Migrating from Cowboy 2.21 to 2.22</title>
+
+    <link href="/css/99s.css?r=15" rel="stylesheet">
+
+    <link rel="shortcut icon" href="/img/ico/favicon.ico">
+    <link rel="apple-touch-icon-precomposed" sizes="114x114" href="/img/ico/apple-touch-icon-114.png">
+    <link rel="apple-touch-icon-precomposed" sizes="72x72" href="/img/ico/apple-touch-icon-72.png">
+    <link rel="apple-touch-icon-precomposed" href="/img/ico/apple-touch-icon-57.png">
+</head>
+
+<body class="">
+  <header id="page-head">
+    <div id="topbar" class="container">
+        <div class="row">
+          <div class="span2">
+            <div id="logo"><a href="/" title="99s">99s</a></div>
+          </div>
+          <div class="span10">
+            <div id="side-header">
+              <nav>
+                <ul>
+                  <li><a title="Hear my thoughts" href="/articles">Articles</a></li>
+                  <li><a title="Watch my talks" href="/talks">Talks</a></li>
+                  <li class="active"><a title="Read the docs" href="/docs">Documentation</a></li>
+                </ul>
+              </nav>
+              <ul id="social">
+                <li>
+                  <a href="https://github.com/ninenines" title="Check my Github repositories"><img src="/img/ico_github.png" alt="Github"></a>
+                </li>
+                <li>
+                  <a title="Contact me" href="mailto:contact@ninenines.eu"><img src="/img/ico_mail.png" alt="Email"></a>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+    </div>
+  </header>
+
+<div id="contents" class="two_col">
+<div class="container">
+<div class="row">
+<div id="docs" class="span9 maincol">
+
+<h1 class="lined-header"><span>Migrating from Cowboy 2.21 to 2.22</span></h1>
+<p>Cowboy 2.22 is a maintenance release. It tightens HTTP parsing and improves Websocket data relay and connection shutdown.</p>
+<p>Cowboy 2.22 updates Cowlib to 2.23.0. Both applications must be updated as they both contain security fixes.</p>
+<p>Cowboy 2.22 requires Erlang/OTP 27.0 or greater.</p>
+<h2 id="_features_added">Features added</h2>
+<ul><li>The Websocket option <code>data_delivery_n</code> was added. It mirrors <code>{active,N}</code> for the <code>relay</code> data delivery method.
+</li>
+<li>The Websocket <code>relay</code> data delivery method will now apply some backpressure when send buffers are full.
+</li>
+<li>Update Cowlib to 2.23.0.
+</li>
+</ul>
+<h2 id="_optimisations">Optimisations</h2>
+<ul><li>Finding the end of a line in the HTTP/1.1 parser has been optimised.
+</li>
+</ul>
+<h2 id="_defense_in_depth">Defense-in-depth</h2>
+<ul><li>HTTP request path and query are now strictly validated during initial parsing.
+</li>
+<li>HTTP field names and values are now strictly validated both during parsing requests and building responses (with <code>invalid_response_headers</code>).
+</li>
+<li>HTTP/1 response status given as <code>binary()</code> is now strictly validated.
+</li>
+<li>HTTP/2+ now reject multiple <code>host</code> fields, and server push containing a <code>host</code> field.
+</li>
+<li>HTTP/2+ now reject authority port outside 1..65535.
+</li>
+<li>Multipart header names and values are now strictly validated.
+</li>
+</ul>
+<h2 id="_bugs_fixed">Bugs fixed</h2>
+<ul><li>When shutting down a connection the server will now avoid closing the socket until the data has been sent. The <code>linger_timeout</code> may now be exceeded by up to the socket&apos;s <code>send_timeout</code> while data remains queued.
+</li>
+<li>The linger loop now handles system messages.
+</li>
+<li>Potential incompatibility in multipart: a backslash in a quoted <code>content-disposition</code> parameter is an ordinary byte. A quoted <code>content-type</code> parameter still uses the RFC 2045 quoted-pair. Percent sequences stay as written. This is to accomodate differences between the multipart standard and multipart usage in HTTP.
+</li>
+<li>The Websocket <code>max_frame_size</code> check will now apply earlier when permessage-deflate is used.
+</li>
+<li>Cleartext HTTP/2 upgrade with a body are now ignored and answered with an HTTP/1.1 response.
+</li>
+<li>HTTP/2 now resumes streams that were waiting on the connection send buffer when queued DATA is discarded and the buffer falls under its maximum. This happens on a reset, a peer <code>RST_STREAM</code>, or a rejected header list. A stream that is still at or over its own buffer maximum stays paused.
+</li>
+<li>A leading <code>inet_backend</code> socket option stays the first socket option when Cowboy adds ALPN or the default <code>buffer</code> size.
+</li>
+<li>Potential incompatibility: the HTTP/1.1 option <code>initial_stream_flow_size</code> must be at least 1.
+</li>
+</ul>
+
+<nav style="margin:1em 0">
+    <a style="float:left" href="/docs/en/cowboy/2.22/guide/security_checklist/">Security checklist</a>
+    <a style="float:right" href="/docs/en/cowboy/2.22/guide/migrating_from_2.20/">Migrating from Cowboy 2.20 to 2.21</a>
+</nav>
+
+</div>
+
+<div class="span3 sidecol">
+<h3>Cowboy 2.22 User Guide</h3>
+<ul>
+    <li><a href="/docs/en/cowboy/2.22/guide">User Guide</a></li>
+    <li><a href="/docs/en/cowboy/2.22/manual">Function Reference</a></li>
+</ul>
+
+<h4 id="docs-nav">Navigation</h4>
+
+<h4>Version select</h4>
+<ul>
+    <li><a href="/docs/en/cowboy/2.22/guide">2.22</a></li>
+    <li><a href="/docs/en/cowboy/2.21/guide">2.21</a></li>
+    <li><a href="/docs/en/cowboy/2.20/guide">2.20</a></li>
+</ul>
+
+<h3 id="_like_my_work__donate">Sponsor me!</h3>
+<p>Support my work on Cowboy, Ranch, Gun and Erlang.mk via <a href="https://github.com/sponsors/essen">GitHub Sponsors</a>. The funds cover domain names and development tools.</p>
+</div>
+</div>
+</div>
+</div>
+
+<footer>
+  <div class="container">
+    <div class="row">
+      <div class="span6">
+        <p id="scroll-top"><a href="#">↑ Scroll to top</a></p>
+        <nav>
+          <ul>
+            <li><a href="mailto:contact@ninenines.eu" title="Contact me">Contact me</a></li><li><a href="https://github.com/ninenines/ninenines.github.io" title="Github repository">Contribute to this site</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="span6 credits">
+        <p><img src="/img/footer_logo.png"></p>
+        <p>Copyright &copy; Loïc Hoguin</p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="/js/custom.js"></script>
+</body>
+</html>

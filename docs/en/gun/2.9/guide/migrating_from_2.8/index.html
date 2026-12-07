@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="">
+    <meta name="author" content="Loïc Hoguin based on a design from (Soft10) Pol Cámara">
+
+    <title>Nine Nines: Migrating from Gun 2.8 to 2.9</title>
+
+    <link href="/css/99s.css?r=15" rel="stylesheet">
+
+    <link rel="shortcut icon" href="/img/ico/favicon.ico">
+    <link rel="apple-touch-icon-precomposed" sizes="114x114" href="/img/ico/apple-touch-icon-114.png">
+    <link rel="apple-touch-icon-precomposed" sizes="72x72" href="/img/ico/apple-touch-icon-72.png">
+    <link rel="apple-touch-icon-precomposed" href="/img/ico/apple-touch-icon-57.png">
+</head>
+
+<body class="">
+  <header id="page-head">
+    <div id="topbar" class="container">
+        <div class="row">
+          <div class="span2">
+            <div id="logo"><a href="/" title="99s">99s</a></div>
+          </div>
+          <div class="span10">
+            <div id="side-header">
+              <nav>
+                <ul>
+                  <li><a title="Hear my thoughts" href="/articles">Articles</a></li>
+                  <li><a title="Watch my talks" href="/talks">Talks</a></li>
+                  <li class="active"><a title="Read the docs" href="/docs">Documentation</a></li>
+                </ul>
+              </nav>
+              <ul id="social">
+                <li>
+                  <a href="https://github.com/ninenines" title="Check my Github repositories"><img src="/img/ico_github.png" alt="Github"></a>
+                </li>
+                <li>
+                  <a title="Contact me" href="mailto:contact@ninenines.eu"><img src="/img/ico_mail.png" alt="Email"></a>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+    </div>
+  </header>
+
+<div id="contents" class="two_col">
+<div class="container">
+<div class="row">
+<div id="docs" class="span9 maincol">
+
+<h1 class="lined-header"><span>Migrating from Gun 2.8 to 2.9</span></h1>
+<p>Gun 2.9 is a maintenance release. It adds limits for informational responses, server push and Server-Sent Events.</p>
+<p>Gun 2.9 updates Cowlib to 2.23.0. Both applications must be updated as they both contain security fixes.</p>
+<p>Gun 2.9 requires Erlang/OTP 27.0 or greater.</p>
+<h2 id="_features_added">Features added</h2>
+<ul><li>Potential incompatibility: the new HTTP/1.1 and HTTP/2 option <code>max_informational</code> limit the number of informational responses. It defaults to 8.
+</li>
+<li>Potential incompatibility: the HTTP/2 option <code>max_pushed_streams</code> limits the number of server pushes. It defaults to 8.
+</li>
+<li>Potential incompatibility: <code>gun_sse_h</code> now rejects an event larger than <code>max_event_size</code>. It defaults to 10240 bytes.
+</li>
+<li>The <code>cancel</code> event now includes <code>protocol</code>: one of <code>http</code>, <code>http2</code> or <code>http3</code>.
+</li>
+<li>Update Cowlib to 2.23.0.
+</li>
+</ul>
+<h2 id="_optimisations">Optimisations</h2>
+<ul><li>Finding the end of a line while parsing Server-Sent Events has been optimised.
+</li>
+</ul>
+<h2 id="_defense_in_depth">Defense-in-depth</h2>
+<ul><li>HTTP method, request path, request query, request headers, request authority and CONNECT destinations are now strictly validated when checking for <code>invalid_request_headers</code>.
+</li>
+<li>HTTP/1 reason-phrase is now strictly validated.
+</li>
+<li>HTTP response field names and values are now strictly validated.
+</li>
+<li>HTTP/2+ now validate <code>:path</code> strictly in server push.
+</li>
+<li>HTTP/2+ now reject multiple <code>host</code> fields in server push. <code>host</code> must match <code>:authority</code> if present.
+</li>
+</ul>
+<h2 id="_other_bugs_fixed">Other bugs fixed</h2>
+<ul><li>A tunneled TLS handshake over a cleartext proxy now properly checks the origin.
+</li>
+</ul>
+
+<nav style="margin:1em 0">
+    <a style="float:left" href="/docs/en/gun/2.9/guide/internals_tls_over_tls/">Internals: TLS over TLS</a>
+    <a style="float:right" href="/docs/en/gun/2.9/guide/migrating_from_2.7/">Migrating from Gun 2.7 to 2.8</a>
+</nav>
+
+</div>
+
+<div class="span3 sidecol">
+<h3>Gun 2.9 User Guide</h3>
+<ul>
+    <li><a href="/docs/en/gun/2.9/guide">User Guide</a></li>
+    <li><a href="/docs/en/gun/2.9/manual">Function Reference</a></li>
+</ul>
+
+<h4 id="docs-nav">Navigation</h4>
+
+<h4>Version select</h4>
+<ul>
+    <li><a href="/docs/en/gun/2.9/guide">2.9</a></li>
+    <li><a href="/docs/en/gun/2.8/guide">2.8</a></li>
+    <li><a href="/docs/en/gun/2.7/guide">2.7</a></li>
+</ul>
+
+<h3 id="_like_my_work__donate">Sponsor me!</h3>
+<p>Support my work on Cowboy, Ranch, Gun and Erlang.mk via <a href="https://github.com/sponsors/essen">GitHub Sponsors</a>. The funds cover domain names and development tools.</p>
+</div>
+</div>
+</div>
+</div>
+
+<footer>
+  <div class="container">
+    <div class="row">
+      <div class="span6">
+        <p id="scroll-top"><a href="#">↑ Scroll to top</a></p>
+        <nav>
+          <ul>
+            <li><a href="mailto:contact@ninenines.eu" title="Contact me">Contact me</a></li><li><a href="https://github.com/ninenines/ninenines.github.io" title="Github repository">Contribute to this site</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="span6 credits">
+        <p><img src="/img/footer_logo.png"></p>
+        <p>Copyright &copy; Loïc Hoguin</p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="/js/custom.js"></script>
+</body>
+</html>
